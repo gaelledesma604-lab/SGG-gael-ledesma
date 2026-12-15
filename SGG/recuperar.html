@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGG - Recuperar Contraseña</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container auth-box">
+    <header class="topbar">
+      <h1>Recuperar Clave</h1>
+      <button type="button" id="themeToggle" class="secondary" aria-pressed="false">Modo Noche</button>
+    </header>
+    <form id="recuperarForm" novalidate>
+      <div class="field">
+        <label for="recUser">Nombre de Usuario</label>
+        <input type="text" id="recUser" required>
+      </div>
+      <div class="field">
+        <label for="recFechaNac">Fecha de Nacimiento registrada</label>
+        <input type="date" id="recFechaNac" required>
+      </div>
+      <div class="field">
+        <label for="recPass">Nueva Contraseña</label>
+        <div class="pass-wrap">
+          <input type="password" id="recPass" required>
+          <button type="button" class="secondary" onclick="togglePasswordVisibility('recPass', this)">Ver</button>
+        </div>
+      </div>
+      <ul class="req-list" aria-label="Requisitos de contraseña">
+        <li id="req-len" data-label="Mínimo 8 caracteres">✗ Mínimo 8 caracteres</li>
+        <li id="req-mayus" data-label="Al menos 1 mayúscula">✗ Al menos 1 mayúscula</li>
+        <li id="req-minus" data-label="Al menos 1 minúscula">✗ Al menos 1 minúscula</li>
+        <li id="req-num" data-label="Al menos 1 número">✗ Al menos 1 número</li>
+        <li id="req-esp" data-label="Al menos 1 símbolo (!@#$...)">✗ Al menos 1 símbolo (!@#$...)</li>
+      </ul>
+      <div class="field">
+        <label for="recPassRepeat">Repetir Nueva Contraseña</label>
+        <div class="pass-wrap">
+          <input type="password" id="recPassRepeat" required>
+          <button type="button" class="secondary" onclick="togglePasswordVisibility('recPassRepeat', this)">Ver</button>
+        </div>
+      </div>
+      <button type="submit" id="recBtn" disabled>Actualizar Contraseña</button>
+      <p id="recMsg" role="status" aria-live="polite"></p>
+    </form>
+    <nav class="links">
+      <a href="index.html">Volver al inicio de sesión</a>
+    </nav>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

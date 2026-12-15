@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGG - Iniciar Sesión</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container auth-box">
+    <header class="topbar">
+      <h1>SGG - Acceso</h1>
+      <button type="button" id="themeToggle" class="secondary" aria-pressed="false">Modo Noche</button>
+    </header>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="loginUser">Usuario o Correo</label>
+        <input type="text" id="loginUser" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" required autocomplete="current-password">
+          <button type="button" class="secondary" onclick="togglePasswordVisibility('loginPass', this)">Ver</button>
+        </div>
+      </div>
+      <button type="submit" id="loginBtn">Ingresar</button>
+      <p id="loginMsg" role="status" aria-live="polite"></p>
+    </form>
+    <p><small>Usuarios de prueba: <strong>gael</strong> / <code>Gael2026!</code> — <strong>admin</strong> / <code>Admin123!</code></small></p>
+    <nav class="links" aria-label="Opciones de cuenta">
+      <a href="registro.html">Crear cuenta</a>
+      <a href="recuperar.html">Olvidé mi contraseña</a>
+    </nav>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

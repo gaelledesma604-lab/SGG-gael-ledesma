@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGG - Panel de Gestión de Gastos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div>
+        <h1 id="saludoUsuario">Panel SGG</h1>
+        <p id="balanceGeneral" class="success-msg">Balance general: $0,00</p>
+      </div>
+      <div>
+        <button type="button" id="themeToggle" class="secondary" aria-pressed="false">Modo Noche</button>
+        <button type="button" id="logoutBtn" class="danger">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="formHeading">
+      <h2 id="formHeading">Registrar / Editar Movimiento</h2>
+      <form id="movForm" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="movTipo">Tipo de movimiento</label>
+            <select id="movTipo" required>
+              <option value="egreso">Egreso</option>
+              <option value="ingreso">Ingreso</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="movMonto">Monto ($)</label>
+            <input type="number" id="movMonto" step="0.01" min="0.01" required>
+          </div>
+          <div class="field">
+            <label for="movFecha">Fecha</label>
+            <input type="date" id="movFecha" required>
+          </div>
+          <div class="field">
+            <label for="movCategoria">Categoría</label>
+            <select id="movCategoria" required></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="movDescripcion">Descripción</label>
+            <input type="text" id="movDescripcion" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="movComprobante">Comprobante opcional (Imagen)</label>
+            <input type="file" id="movComprobante" accept="image/*">
+          </div>
+        </div>
+        <div class="field">
+          <label for="imgbbKey">API Key ImgBB (opcional para subir comprobante)</label>
+          <input type="text" id="imgbbKey" placeholder="Pegá tu API key de ImgBB si querés subir imagen">
+        </div>
+        <button type="submit" id="movSubmitBtn">Agregar movimiento</button>
+        <button type="button" id="movCancelEditBtn" class="secondary" hidden>Cancelar edición</button>
+        <p id="movMsg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="histHeading">
+      <h2 id="histHeading">Historial de Movimientos Activos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th>Monto</th>
+            <th>Comprobante</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaMovimientos"></tbody>
+      </table>
+    </section>
+
+    <section class="grid-2" aria-labelledby="repHeading" style="margin-top: 1.5rem;">
+      <div class="card">
+        <h2 id="repHeading">Egresos por Categoría</h2>
+        <canvas id="chartCategorias"></canvas>
+      </div>
+      <div class="card">
+        <h2>Ingresos vs. Egresos</h2>
+        <canvas id="chartBalance"></canvas>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Cambiar Contraseña</h2>
+        <form id="cambioPassForm" novalidate>
+          <div class="field">
+            <label for="newPassDash">Nueva Contraseña</label>
+            <div class="pass-wrap">
+              <input type="password" id="newPassDash" required>
+              <button type="button" class="secondary" onclick="togglePasswordVisibility('newPassDash', this)">Ver</button>
+            </div>
+          </div>
+          <ul class="req-list">
+            <li id="req-len" data-label="Mínimo 8 caracteres">✗ Mínimo 8 caracteres</li>
+            <li id="req-mayus" data-label="Al menos 1 mayúscula">✗ Al menos 1 mayúscula</li>
+            <li id="req-minus" data-label="Al menos 1 minúscula">✗ Al menos 1 minúscula</li>
+            <li id="req-num" data-label="Al menos 1 número">✗ Al menos 1 número</li>
+            <li id="req-esp" data-label="Al menos 1 símbolo (!@#$...)">✗ Al menos 1 símbolo (!@#$...)</li>
+          </ul>
+          <div class="field">
+            <label for="newPassDashRepeat">Repetir Nueva Contraseña</label>
+            <input type="password" id="newPassDashRepeat" required>
+          </div>
+          <button type="submit" id="cambioPassBtn" disabled>Actualizar clave</button>
+          <p id="cambioPassMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Respaldo SQLite en la Nube (Supabase Storage)</h2>
+        <div class="field">
+          <label for="baasUrl">URL Proyecto Supabase</label>
+          <input type="url" id="baasUrl" placeholder="https://tu-proyecto.supabase.co">
+        </div>
+        <div class="field">
+          <label for="baasKey">Anon Key</label>
+          <input type="text" id="baasKey" placeholder="eyJ...">
+        </div>
+        <div class="field">
+          <label for="baasBucket">Nombre del Bucket</label>
+          <input type="text" id="baasBucket" value="respaldos-sgg">
+        </div>
+        <button type="button" id="backupUpBtn">Subir .sqlite</button>
+        <button type="button" id="backupDownBtn" class="secondary">Restaurar .sqlite</button>
+        <p id="backupMsg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirmModal">
+    <p>¿Confirmás la baja lógica de este movimiento? No se borrará de la base de datos, pero dejará de sumarse.</p>
+    <button type="button" id="confirmDeleteBtn" class="danger">Eliminar</button>
+    <button type="button" id="cancelDeleteBtn" class="secondary">Cancelar</button>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/gastos.js"></script>
+</body>
+</html>
