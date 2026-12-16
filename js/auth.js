@@ -115,35 +115,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      const baasUrl = document.getElementById("baasUrlLogin")?.value.trim();
-      const baasKey = document.getElementById("baasKeyLogin")?.value.trim();
-      const baasBucket = document.getElementById("baasBucketLogin")?.value.trim() || "respaldos-sgg";
-
       const configGuardada = obtenerConfiguracionSincronizacion(rows[0].username);
-      const configActiva = baasUrl && baasKey
-        ? { supabase_url: baasUrl, supabase_key: baasKey, bucket: baasBucket }
-        : configGuardada;
-
-      if (configActiva) {
+      if (configGuardada) {
         try {
-          if (baasUrl && baasKey) {
-            await guardarConfiguracionSincronizacion(
-              configActiva.supabase_url,
-              configActiva.supabase_key,
-              configActiva.bucket,
-              rows[0].username
-            );
-          }
           await restaurarRespaldoNube(
-            configActiva.supabase_url,
-            configActiva.supabase_key,
-            configActiva.bucket,
+            configGuardada.supabase_url,
+            configGuardada.supabase_key,
+            configGuardada.bucket,
             rows[0].username
           );
           await guardarConfiguracionSincronizacion(
-            configActiva.supabase_url,
-            configActiva.supabase_key,
-            configActiva.bucket,
+            configGuardada.supabase_url,
+            configGuardada.supabase_key,
+            configGuardada.bucket,
             rows[0].username
           );
           msg.textContent = "Respaldo descargado. Comprobando credenciales...";

@@ -46,7 +46,7 @@ SGG es una aplicacion web para gestionar ingresos y egresos mediante SQLite ejec
 ### CU-04 Restaurar al iniciar sesion
 
 - Actor principal: Usuario autenticado.
-- Precondiciones: Existe configuracion local o fue ingresada en el login.
+- Precondiciones: Existe una configuracion local guardada desde la seccion de respaldo del panel.
 - Flujo principal: Descargar `<username>.sqlite`, cargarlo en sql.js y persistirlo en OPFS.
 - Flujos alternativos: Sin respaldo remoto; usar OPFS.
 - Postcondiciones: La sesion usa la copia remota disponible.
