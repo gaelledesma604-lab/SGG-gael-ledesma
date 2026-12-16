@@ -1,6 +1,3 @@
-// js/theme.js - Cambio de tema Día/Noche persistente
-const THEME_KEY = "sgg_theme";
-
 function aplicarTema(tema) {
   const oscuro = tema === "dark";
   document.body.classList.toggle("dark-mode", oscuro);
@@ -12,12 +9,11 @@ function aplicarTema(tema) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  aplicarTema(localStorage.getItem(THEME_KEY) || "light");
+  aplicarTema(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const btn = document.getElementById("themeToggle");
   if (btn) {
     btn.addEventListener("click", () => {
       const siguiente = document.body.classList.contains("dark-mode") ? "light" : "dark";
-      localStorage.setItem(THEME_KEY, siguiente);
       aplicarTema(siguiente);
     });
   }

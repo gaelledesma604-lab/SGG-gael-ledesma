@@ -24,6 +24,18 @@
           <button type="button" class="secondary" onclick="togglePasswordVisibility('loginPass', this)">Ver</button>
         </div>
       </div>
+      <div class="field">
+        <label for="baasUrlLogin">URL Proyecto Supabase (opcional)</label>
+        <input type="url" id="baasUrlLogin" placeholder="https://tu-proyecto.supabase.co">
+      </div>
+      <div class="field">
+        <label for="baasKeyLogin">Anon Key (opcional)</label>
+        <input type="password" id="baasKeyLogin" autocomplete="off" placeholder="eyJ...">
+      </div>
+      <div class="field">
+        <label for="baasBucketLogin">Bucket de respaldo</label>
+        <input type="text" id="baasBucketLogin" value="respaldos-sgg">
+      </div>
       <button type="submit" id="loginBtn">Ingresar</button>
       <p id="loginMsg" role="status" aria-live="polite"></p>
     </form>
