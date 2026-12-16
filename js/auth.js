@@ -115,7 +115,55 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      sessionStorage.setItem(SESSION_KEY, rows[0].username);
+      const baasUrl = document.getElementById("baasUrlLogin")?.value.trim();
+      const baasKey = document.getElementById("baasKeyLogin")?.value.trim();
+      const baasBucket = document.getElementById("baasBucketLogin")?.value.trim() || "respaldos-sgg";
+
+      const configGuardada = obtenerConfiguracionSincronizacion(rows[0].username);
+      const configActiva = baasUrl && baasKey
+        ? { supabase_url: baasUrl, supabase_key: baasKey, bucket: baasBucket }
+        : configGuardada;
+
+      if (configActiva) {
+        try {
+          if (baasUrl && baasKey) {
+            await guardarConfiguracionSincronizacion(
+              configActiva.supabase_url,
+              configActiva.supabase_key,
+              configActiva.bucket,
+              rows[0].username
+            );
+          }
+          await restaurarRespaldoNube(
+            configActiva.supabase_url,
+            configActiva.supabase_key,
+            configActiva.bucket,
+            rows[0].username
+          );
+          await guardarConfiguracionSincronizacion(
+            configActiva.supabase_url,
+            configActiva.supabase_key,
+            configActiva.bucket,
+            rows[0].username
+          );
+          msg.textContent = "Respaldo descargado. Comprobando credenciales...";
+        } catch (_) {
+          msg.textContent = "Sin respaldo remoto disponible. Se usará la copia local.";
+        }
+
+        const usuarioRemoto = queryAll(
+          "SELECT password_hash FROM usuarios WHERE username = ?",
+          [rows[0].username]
+        );
+        if (usuarioRemoto.length > 0 && usuarioRemoto[0].password_hash !== hash) {
+          intentosFallidos++;
+          msg.className = "error-msg";
+          msg.textContent = "Contraseña incorrecta.";
+          return;
+        }
+      }
+
+      await crearSesion(rows[0].username);
       msg.className = "success-msg";
       msg.textContent = `Bienvenido, ${rows[0].username}`;
       window.location.href = "dashboard.html";
