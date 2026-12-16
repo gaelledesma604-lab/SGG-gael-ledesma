@@ -99,7 +99,7 @@ window.solicitarBaja = function(id) {
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
-  usuarioActivo = obtenerUsuarioActivo();
+  usuarioActivo = sessionStorage.getItem(SESSION_KEY);
   if (!usuarioActivo) {
     window.location.href = "index.html";
     return;
@@ -107,12 +107,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("saludoUsuario").textContent = `Panel de ${usuarioActivo}`;
   await initDatabase();
-  const configActual = obtenerConfiguracionSincronizacion(usuarioActivo);
-  if (configActual) {
-    document.getElementById("baasUrl").value = configActual.supabase_url;
-    document.getElementById("baasKey").value = configActual.supabase_key;
-    document.getElementById("baasBucket").value = configActual.bucket;
-  }
   cargarCategorias();
   renderizarDashboard();
 
@@ -171,7 +165,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     await persistirEnOPFS();
-    await sincronizarSiEstaConfigurado(usuarioActivo).catch(() => {});
     form.reset();
     renderizarDashboard();
   });
@@ -187,7 +180,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (idAEliminar !== null) {
       dbInstance.run("UPDATE movimientos SET activo = 0 WHERE id_movimiento = ? AND username = ?", [idAEliminar, usuarioActivo]);
       await persistirEnOPFS();
-      await sincronizarSiEstaConfigurado(usuarioActivo).catch(() => {});
       idAEliminar = null;
       msg.className = "success-msg";
       msg.textContent = "Movimiento eliminado.";
@@ -202,9 +194,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
-    cerrarSesion().finally(() => {
-      window.location.href = "index.html";
-    });
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.href = "index.html";
   });
 
   // Cambio de contraseña desde panel
@@ -230,7 +221,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       dbInstance.run("UPDATE usuarios SET password_hash = ? WHERE username = ?", [hashNuevo, usuarioActivo]);
       await persistirEnOPFS();
-      await sincronizarSiEstaConfigurado(usuarioActivo).catch(() => {});
       cMsg.className = "success-msg";
       cMsg.textContent = "¡Contraseña actualizada!";
       cambioForm.reset();
@@ -241,12 +231,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("backupUpBtn").addEventListener("click", async () => {
     const bMsg = document.getElementById("backupMsg");
     try {
-      await guardarConfiguracionSincronizacion(
-        document.getElementById("baasUrl").value.trim(),
-        document.getElementById("baasKey").value.trim(),
-        document.getElementById("baasBucket").value.trim() || "respaldos-sgg",
-        usuarioActivo
-      );
       await subirRespaldoNube(
         document.getElementById("baasUrl").value.trim(),
         document.getElementById("baasKey").value.trim(),
@@ -264,19 +248,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("backupDownBtn").addEventListener("click", async () => {
     const bMsg = document.getElementById("backupMsg");
     try {
-      await guardarConfiguracionSincronizacion(
-        document.getElementById("baasUrl").value.trim(),
-        document.getElementById("baasKey").value.trim(),
-        document.getElementById("baasBucket").value.trim() || "respaldos-sgg",
-        usuarioActivo
-      );
       await restaurarRespaldoNube(
-        document.getElementById("baasUrl").value.trim(),
-        document.getElementById("baasKey").value.trim(),
-        document.getElementById("baasBucket").value.trim() || "respaldos-sgg",
-        usuarioActivo
-      );
-      await guardarConfiguracionSincronizacion(
         document.getElementById("baasUrl").value.trim(),
         document.getElementById("baasKey").value.trim(),
         document.getElementById("baasBucket").value.trim() || "respaldos-sgg",

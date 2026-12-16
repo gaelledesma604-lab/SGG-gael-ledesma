@@ -1,5 +1,6 @@
 // js/db.js - SQLite en WebAssembly (sql.js) + OPFS + Respaldo BaaS
 const DB_FILE_NAME = "sgg_database.sqlite";
+const SESSION_KEY = "sgg_sesion_activa";
 let dbInstance = null;
 
 async function sha256(texto) {
@@ -22,7 +23,29 @@ async function persistirEnOPFS() {
   await writable.close();
 }
 
-function crearEsquema() {
+async function initDatabase() {
+  if (dbInstance) return dbInstance;
+  const SQL = await initSqlJs({
+    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+  });
+
+  let loadedFromOpfs = false;
+  try {
+    const handle = await getOpfsFileHandle(false);
+    const file = await handle.getFile();
+    const buffer = await file.arrayBuffer();
+    if (buffer.byteLength > 0) {
+      dbInstance = new SQL.Database(new Uint8Array(buffer));
+      loadedFromOpfs = true;
+    }
+  } catch (_) {
+    loadedFromOpfs = false;
+  }
+
+  if (!loadedFromOpfs) {
+    dbInstance = new SQL.Database();
+  }
+
   dbInstance.run(`
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS usuarios (
@@ -52,45 +75,7 @@ function crearEsquema() {
       FOREIGN KEY (username) REFERENCES usuarios(username),
       FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria)
     );
-    CREATE TABLE IF NOT EXISTS configuracion_sincronizacion (
-      username TEXT PRIMARY KEY,
-      supabase_url TEXT NOT NULL,
-      supabase_key TEXT NOT NULL,
-      bucket TEXT NOT NULL,
-      actualizado_en TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS sesion_activa (
-      clave INTEGER PRIMARY KEY CHECK(clave = 1),
-      username TEXT,
-      activa INTEGER DEFAULT 1
-    );
   `);
-}
-
-async function initDatabase() {
-  if (dbInstance) return dbInstance;
-  const SQL = await initSqlJs({
-    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
-  });
-
-  let loadedFromOpfs = false;
-  try {
-    const handle = await getOpfsFileHandle(false);
-    const file = await handle.getFile();
-    const buffer = await file.arrayBuffer();
-    if (buffer.byteLength > 0) {
-      dbInstance = new SQL.Database(new Uint8Array(buffer));
-      loadedFromOpfs = true;
-    }
-  } catch (_) {
-    loadedFromOpfs = false;
-  }
-
-  if (!loadedFromOpfs) {
-    dbInstance = new SQL.Database();
-  }
-
-  crearEsquema();
 
   const cats = ["Alimentación", "Transporte", "Servicios", "Ocio", "Salud", "Salario / Ingreso", "Otros"];
   const stmtCat = dbInstance.prepare("INSERT OR IGNORE INTO categorias (nombre) VALUES (?)");
@@ -154,55 +139,5 @@ async function restaurarRespaldoNube(supabaseUrl, supabaseKey, bucket, username)
     locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
   });
   dbInstance = new SQL.Database(new Uint8Array(buffer));
-  crearEsquema();
   await persistirEnOPFS();
-}
-
-async function guardarConfiguracionSincronizacion(supabaseUrl, supabaseKey, bucket, username) {
-  dbInstance.run(`
-    INSERT INTO configuracion_sincronizacion
-      (username, supabase_url, supabase_key, bucket, actualizado_en)
-    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-    ON CONFLICT(username) DO UPDATE SET
-      supabase_url = excluded.supabase_url,
-      supabase_key = excluded.supabase_key,
-      bucket = excluded.bucket,
-      actualizado_en = CURRENT_TIMESTAMP
-  `, [username, supabaseUrl.replace(/\/$/, ""), supabaseKey, bucket]);
-  await persistirEnOPFS();
-}
-
-function obtenerConfiguracionSincronizacion(username) {
-  const rows = queryAll(
-    "SELECT supabase_url, supabase_key, bucket FROM configuracion_sincronizacion WHERE username = ?",
-    [username]
-  );
-  return rows[0] || null;
-}
-
-async function sincronizarSiEstaConfigurado(username) {
-  const config = obtenerConfiguracionSincronizacion(username);
-  if (!config) return false;
-  await subirRespaldoNube(config.supabase_url, config.supabase_key, config.bucket, username);
-  return true;
-}
-
-async function crearSesion(username) {
-  dbInstance.run(
-    "INSERT INTO sesion_activa (clave, username, activa) VALUES (1, ?, 1) ON CONFLICT(clave) DO UPDATE SET username = excluded.username, activa = 1",
-    [username]
-  );
-  await persistirEnOPFS();
-}
-
-async function cerrarSesion() {
-  dbInstance.run("UPDATE sesion_activa SET activa = 0 WHERE clave = 1");
-  await persistirEnOPFS();
-}
-
-function obtenerUsuarioActivo() {
-  const rows = queryAll(
-    "SELECT username FROM sesion_activa WHERE clave = 1 AND activa = 1 AND username IS NOT NULL"
-  );
-  return rows.length ? rows[0].username : null;
 }
