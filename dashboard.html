@@ -65,6 +65,19 @@
 
     <section aria-labelledby="histHeading">
       <h2 id="histHeading">Historial de Movimientos Activos</h2>
+      <div class="grid-2" aria-label="Filtros del historial">
+        <div class="field">
+          <label for="filtroMes">Mes</label>
+          <input type="month" id="filtroMes">
+        </div>
+        <div class="field">
+          <label for="filtroCategoria">Categoría</label>
+          <select id="filtroCategoria">
+            <option value="">Todas las categorías</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" id="limpiarFiltros" class="secondary">Limpiar filtros</button>
       <table>
         <thead>
           <tr>

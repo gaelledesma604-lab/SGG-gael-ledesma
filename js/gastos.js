@@ -25,15 +25,23 @@ async function subirComprobanteImgBB(file, apiKey) {
 
 function cargarCategorias() {
   const select = document.getElementById("movCategoria");
-  if (!select) return;
   const cats = queryAll("SELECT id_categoria, nombre FROM categorias ORDER BY id_categoria");
-  select.innerHTML = '<option value="">Seleccioná una categoría</option>' +
-    cats.map(c => `<option value="${c.id_categoria}">${c.nombre}</option>`).join("");
+  if (select) {
+    select.innerHTML = '<option value="">Seleccioná una categoría</option>' +
+      cats.map(c => `<option value="${c.id_categoria}">${c.nombre}</option>`).join("");
+  }
+  const filtroCategoria = document.getElementById("filtroCategoria");
+  if (filtroCategoria) {
+    filtroCategoria.innerHTML = '<option value="">Todas las categorías</option>' +
+      cats.map(c => `<option value="${c.id_categoria}">${c.nombre}</option>`).join("");
+  }
 }
 
 function renderizarDashboard() {
   const tbody = document.getElementById("tablaMovimientos");
   const balanceEl = document.getElementById("balanceGeneral");
+  const filtroMes = document.getElementById("filtroMes").value;
+  const filtroCategoria = document.getElementById("filtroCategoria").value;
   const movs = queryAll(`
     SELECT m.id_movimiento, m.tipo_movimiento, m.monto, m.fecha, m.descripcion, m.url_comprobante, c.nombre AS categoria, m.id_categoria
     FROM movimientos m
@@ -41,6 +49,10 @@ function renderizarDashboard() {
     WHERE m.username = ? AND m.activo = 1
     ORDER BY m.fecha DESC, m.id_movimiento DESC
   `, [usuarioActivo]);
+  const movsFiltrados = movs.filter(m =>
+    (!filtroMes || m.fecha.startsWith(filtroMes)) &&
+    (!filtroCategoria || String(m.id_categoria) === filtroCategoria)
+  );
 
   let ingresos = 0;
   let egresos = 0;
@@ -55,10 +67,13 @@ function renderizarDashboard() {
   const balance = ingresos - egresos;
   balanceEl.textContent = `Balance general: $${balance.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  if (movs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7">Todavía no cargaste movimientos.</td></tr>';
+  if (movsFiltrados.length === 0) {
+    const mensaje = movs.length === 0
+      ? "Todavía no cargaste movimientos."
+      : "No hay movimientos que coincidan con los filtros.";
+    tbody.innerHTML = `<tr><td colspan="7">${mensaje}</td></tr>`;
   } else {
-    tbody.innerHTML = movs.map(m => `
+    tbody.innerHTML = movsFiltrados.map(m => `
       <tr>
         <td>${m.fecha}</td>
         <td>${m.tipo_movimiento === "ingreso" ? "Ingreso" : "Egreso"}</td>
@@ -109,6 +124,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   await initDatabase();
   cargarCategorias();
   renderizarDashboard();
+  document.getElementById("filtroMes").addEventListener("change", renderizarDashboard);
+  document.getElementById("filtroCategoria").addEventListener("change", renderizarDashboard);
+  document.getElementById("limpiarFiltros").addEventListener("click", () => {
+    document.getElementById("filtroMes").value = "";
+    document.getElementById("filtroCategoria").value = "";
+    renderizarDashboard();
+  });
 
   const form = document.getElementById("movForm");
   const msg = document.getElementById("movMsg");
@@ -133,13 +155,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       msg.textContent = "El monto debe ser mayor a cero.";
       return;
     }
-    const hoy = new Date().toISOString().split("T")[0];
-    if (fecha > hoy) {
-      msg.className = "error-msg";
-      msg.textContent = "La fecha no puede ser futura.";
-      return;
-    }
-
     const urlComprobante = file ? await subirComprobanteImgBB(file, apiKey) : null;
 
     if (idEnEdicion !== null) {
