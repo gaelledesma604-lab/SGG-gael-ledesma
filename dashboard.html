@@ -65,33 +65,38 @@
 
     <section aria-labelledby="histHeading">
       <h2 id="histHeading">Historial de Movimientos Activos</h2>
-      <div class="grid-2" aria-label="Filtros del historial">
-        <div class="field">
-          <label for="filtroMes">Mes</label>
-          <input type="month" id="filtroMes">
+      <div class="card" aria-labelledby="filtrosHeading">
+        <h3 id="filtrosHeading">Filtrar movimientos</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="filtroMes">Mes</label>
+            <input type="month" id="filtroMes">
+          </div>
+          <div class="field">
+            <label for="filtroCategoria">Categoría</label>
+            <select id="filtroCategoria">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="filtroCategoria">Categoría</label>
-          <select id="filtroCategoria">
-            <option value="">Todas las categorías</option>
-          </select>
-        </div>
+        <button type="button" id="limpiarFiltros" class="secondary">Mostrar todos</button>
       </div>
-      <button type="button" id="limpiarFiltros" class="secondary">Limpiar filtros</button>
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Tipo</th>
-            <th>Categoría</th>
-            <th>Descripción</th>
-            <th>Monto</th>
-            <th>Comprobante</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="tablaMovimientos"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>Descripción</th>
+              <th>Monto</th>
+              <th>Comprobante</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaMovimientos"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="grid-2" aria-labelledby="repHeading" style="margin-top: 1.5rem;">
@@ -154,7 +159,7 @@
   </main>
 
   <dialog id="confirmModal">
-    <p>¿Confirmás la baja lógica de este movimiento? No se borrará de la base de datos, pero dejará de sumarse.</p>
+    <p>¿Querés eliminar este movimiento? Dejará de aparecer en tu historial.</p>
     <button type="button" id="confirmDeleteBtn" class="danger">Eliminar</button>
     <button type="button" id="cancelDeleteBtn" class="secondary">Cancelar</button>
   </dialog>

@@ -81,7 +81,7 @@ function renderizarDashboard() {
         <td>${m.descripcion}</td>
         <td>$${Number(m.monto).toFixed(2)}</td>
         <td>${m.url_comprobante ? `<a href="${m.url_comprobante}" target="_blank" rel="noopener">Ver</a>` : "-"}</td>
-        <td>
+        <td class="action-cell">
           <button type="button" class="secondary" onclick="prepararEdicion(${m.id_movimiento})">Editar</button>
           <button type="button" class="danger" onclick="solicitarBaja(${m.id_movimiento})">Eliminar</button>
         </td>
@@ -106,6 +106,8 @@ window.prepararEdicion = function(id) {
   document.getElementById("movDescripcion").value = m.descripcion;
   document.getElementById("movSubmitBtn").textContent = "Guardar cambios";
   document.getElementById("movCancelEditBtn").hidden = false;
+  document.getElementById("formHeading").textContent = "Editar movimiento";
+  document.getElementById("movForm").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 window.solicitarBaja = function(id) {
@@ -169,6 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       idEnEdicion = null;
       document.getElementById("movSubmitBtn").textContent = "Agregar movimiento";
       document.getElementById("movCancelEditBtn").hidden = true;
+      document.getElementById("formHeading").textContent = "Registrar / Editar Movimiento";
     } else {
       dbInstance.run(
         `INSERT INTO movimientos (username, id_categoria, tipo_movimiento, monto, fecha, descripcion, url_comprobante, activo)
@@ -189,6 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     form.reset();
     document.getElementById("movSubmitBtn").textContent = "Agregar movimiento";
     document.getElementById("movCancelEditBtn").hidden = true;
+    document.getElementById("formHeading").textContent = "Registrar / Editar Movimiento";
   });
 
   document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {

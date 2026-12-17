@@ -130,6 +130,14 @@ table {
   margin-top: 1rem;
 }
 
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table-wrap table {
+  min-width: 760px;
+}
+
 th, td {
   padding: 0.65rem;
   border-bottom: 1px solid var(--border);
@@ -137,6 +145,10 @@ th, td {
 }
 
 th { background-color: var(--bg-subtle); }
+
+.action-cell {
+  white-space: nowrap;
+}
 
 .links {
   display: flex;
