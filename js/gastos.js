@@ -79,6 +79,52 @@ function renderizarDashboard() {
   }
 }
 
+function exportarMovimientosCSV() {
+  const msg = document.getElementById("exportCsvMsg");
+  const movs = queryAll(`
+    SELECT m.fecha, m.tipo_movimiento, c.nombre AS categoria, m.descripcion, m.monto, m.url_comprobante
+    FROM movimientos m
+    JOIN categorias c ON m.id_categoria = c.id_categoria
+    WHERE m.username = ? AND m.activo = 1
+    ORDER BY m.fecha DESC, m.id_movimiento DESC
+  `, [usuarioActivo]);
+
+  if (movs.length === 0) {
+    msg.className = "error-msg";
+    msg.textContent = "No hay movimientos para exportar.";
+    return;
+  }
+
+  const escapar = valor => {
+    const texto = String(valor ?? "");
+    const seguro = /^[\t\r ]*[=+\-@]/.test(texto) ? `'${texto}` : texto;
+    return `"${seguro.replace(/"/g, '""')}"`;
+  };
+  const filas = [
+    ["Fecha", "Tipo", "Categoría", "Descripción", "Monto", "Comprobante"],
+    ...movs.map(m => [
+      m.fecha,
+      m.tipo_movimiento,
+      m.categoria,
+      m.descripcion,
+      Number(m.monto).toFixed(2),
+      m.url_comprobante || ""
+    ])
+  ];
+  const csv = "\uFEFF" + filas.map(fila => fila.map(escapar).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `movimientos-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+
+  msg.className = "success-msg";
+  msg.textContent = "Historial exportado correctamente.";
+}
+
 window.prepararEdicion = function(id) {
   const rows = queryAll("SELECT * FROM movimientos WHERE id_movimiento = ? AND username = ? AND activo = 1", [id, usuarioActivo]);
   if (rows.length === 0) return;
@@ -109,6 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await initDatabase();
   cargarCategorias();
   renderizarDashboard();
+  document.getElementById("exportarCsvBtn").addEventListener("click", exportarMovimientosCSV);
 
   const form = document.getElementById("movForm");
   const msg = document.getElementById("movMsg");
