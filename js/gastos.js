@@ -41,6 +41,8 @@ function renderizarDashboard() {
   const tbody = document.getElementById("tablaMovimientos");
   const balanceEl = document.getElementById("balanceGeneral");
   const filtroMes = document.getElementById("filtroMes").value;
+  const filtroAnioEl = document.getElementById("filtroAnio");
+  const filtroAnio = filtroAnioEl.value;
   const filtroCategoria = document.getElementById("filtroCategoria").value;
   const movs = queryAll(`
     SELECT m.id_movimiento, m.tipo_movimiento, m.monto, m.fecha, m.descripcion, m.url_comprobante, c.nombre AS categoria, m.id_categoria
@@ -49,8 +51,17 @@ function renderizarDashboard() {
     WHERE m.username = ? AND m.activo = 1
     ORDER BY m.fecha DESC, m.id_movimiento DESC
   `, [usuarioActivo]);
+  const anios = [...new Set(movs.map(m => m.fecha.slice(0, 4)))];
+  anios.push(String(new Date().getFullYear()));
+  if (filtroAnio && !anios.includes(filtroAnio)) anios.push(filtroAnio);
+  anios.sort((a, b) => Number(b) - Number(a));
+  filtroAnioEl.innerHTML = '<option value="">Todos los años</option>' +
+    anios.map(anio => `<option value="${anio}">${anio}</option>`).join("");
+  filtroAnioEl.value = filtroAnio;
+
   const movsFiltrados = movs.filter(m =>
-    (!filtroMes || m.fecha.startsWith(filtroMes)) &&
+    (!filtroMes || m.fecha.slice(5, 7) === filtroMes) &&
+    (!filtroAnio || m.fecha.slice(0, 4) === filtroAnio) &&
     (!filtroCategoria || String(m.id_categoria) === filtroCategoria)
   );
 
@@ -127,9 +138,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   cargarCategorias();
   renderizarDashboard();
   document.getElementById("filtroMes").addEventListener("change", renderizarDashboard);
+  document.getElementById("filtroAnio").addEventListener("change", renderizarDashboard);
   document.getElementById("filtroCategoria").addEventListener("change", renderizarDashboard);
   document.getElementById("limpiarFiltros").addEventListener("click", () => {
     document.getElementById("filtroMes").value = "";
+    document.getElementById("filtroAnio").value = "";
     document.getElementById("filtroCategoria").value = "";
     renderizarDashboard();
   });
