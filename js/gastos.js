@@ -65,9 +65,22 @@ function renderizarDashboard() {
     (!filtroCategoria || String(m.id_categoria) === filtroCategoria)
   );
 
+  let ingresosGenerales = 0;
+  let egresosGenerales = 0;
+  movs.forEach(m => {
+    const val = Number(m.monto);
+    if (!Number.isNaN(val)) {
+      if (m.tipo_movimiento === "ingreso") ingresosGenerales += val;
+      else egresosGenerales += val;
+    }
+  });
+
+  const balanceGeneral = ingresosGenerales - egresosGenerales;
+  balanceEl.textContent = `Balance general: $${balanceGeneral.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
   let ingresos = 0;
   let egresos = 0;
-  movs.forEach(m => {
+  movsFiltrados.forEach(m => {
     const val = Number(m.monto);
     if (!Number.isNaN(val)) {
       if (m.tipo_movimiento === "ingreso") ingresos += val;
@@ -76,7 +89,15 @@ function renderizarDashboard() {
   });
 
   const balance = ingresos - egresos;
-  balanceEl.textContent = `Balance general: $${balance.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  document.getElementById("resumenIngresos").textContent =
+    `$${ingresos.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  document.getElementById("resumenEgresos").textContent =
+    `$${egresos.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  document.getElementById("resumenCantidad").textContent = String(movsFiltrados.length);
+  const resumenBalance = document.getElementById("resumenBalance");
+  resumenBalance.textContent =
+    `$${balance.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  resumenBalance.className = balance >= 0 ? "success-msg" : "error-msg";
 
   if (movsFiltrados.length === 0) {
     const mensaje = movs.length === 0
@@ -101,7 +122,7 @@ function renderizarDashboard() {
   }
 
   if (typeof actualizarGraficos === "function") {
-    actualizarGraficos(usuarioActivo);
+    actualizarGraficos(usuarioActivo, movsFiltrados);
   }
 }
 
