@@ -112,6 +112,30 @@ button.danger { background-color: var(--danger); }
   margin-bottom: 1rem;
 }
 
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+}
+
+.summary-card strong {
+  font-size: 1.25rem;
+}
+
+.summary-income { color: var(--success); }
+.summary-expense { color: var(--danger); }
+
 .req-list {
   list-style: none;
   padding: 0;

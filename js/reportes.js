@@ -32,32 +32,42 @@ function colorCategoria(nombre, indice) {
   return paletaCategorias[indice % paletaCategorias.length];
 }
 
-function actualizarGraficos(username) {
+function actualizarGraficos(username, movimientosFiltrados) {
   const ctxDona = document.getElementById("chartCategorias");
   const ctxBarras = document.getElementById("chartBalance");
   if (!ctxDona || !ctxBarras || typeof Chart === "undefined") return;
 
-  const porCategoria = queryAll(`
-    SELECT c.nombre AS categoria, SUM(m.monto) AS total
-    FROM movimientos m
-    JOIN categorias c ON m.id_categoria = c.id_categoria
-    WHERE m.username = ? AND m.activo = 1 AND m.tipo_movimiento = 'egreso'
-    GROUP BY c.nombre
-  `, [username]);
+  const movimientos = Array.isArray(movimientosFiltrados)
+    ? movimientosFiltrados
+    : queryAll(`
+      SELECT m.id_movimiento, m.tipo_movimiento, m.monto, m.fecha, m.descripcion,
+             m.url_comprobante, c.nombre AS categoria, m.id_categoria
+      FROM movimientos m
+      JOIN categorias c ON m.id_categoria = c.id_categoria
+      WHERE m.username = ? AND m.activo = 1
+    `, [username]);
 
-  const porTipo = queryAll(`
-    SELECT tipo_movimiento, SUM(monto) AS total
-    FROM movimientos
-    WHERE username = ? AND activo = 1
-    GROUP BY tipo_movimiento
-  `, [username]);
-
+  const totalesPorCategoria = new Map();
   let totalIngresos = 0;
   let totalEgresos = 0;
-  porTipo.forEach(r => {
-    if (r.tipo_movimiento === "ingreso") totalIngresos = Number(r.total) || 0;
-    if (r.tipo_movimiento === "egreso") totalEgresos = Number(r.total) || 0;
+
+  movimientos.forEach(movimiento => {
+    const monto = Number(movimiento.monto) || 0;
+    if (movimiento.tipo_movimiento === "ingreso") {
+      totalIngresos += monto;
+    } else {
+      totalEgresos += monto;
+      totalesPorCategoria.set(
+        movimiento.categoria,
+        (totalesPorCategoria.get(movimiento.categoria) || 0) + monto
+      );
+    }
   });
+
+  const porCategoria = [...totalesPorCategoria.entries()].map(([categoria, total]) => ({
+    categoria,
+    total
+  }));
 
   if (chartDona) chartDona.destroy();
   chartDona = new Chart(ctxDona, {
