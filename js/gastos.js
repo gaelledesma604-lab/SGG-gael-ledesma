@@ -76,7 +76,7 @@ function renderizarDashboard() {
   });
 
   const balanceGeneral = ingresosGenerales - egresosGenerales;
-  balanceEl.textContent = `Balance general: $${balanceGeneral.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  balanceEl.textContent = `Balance general: ${formatearMonto(balanceGeneral)}`;
 
   let ingresos = 0;
   let egresos = 0;
@@ -90,13 +90,12 @@ function renderizarDashboard() {
 
   const balance = ingresos - egresos;
   document.getElementById("resumenIngresos").textContent =
-    `$${ingresos.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    formatearMonto(ingresos);
   document.getElementById("resumenEgresos").textContent =
-    `$${egresos.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    formatearMonto(egresos);
   document.getElementById("resumenCantidad").textContent = String(movsFiltrados.length);
   const resumenBalance = document.getElementById("resumenBalance");
-  resumenBalance.textContent =
-    `$${balance.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  resumenBalance.textContent = formatearMonto(balance);
   resumenBalance.className = balance >= 0 ? "success-msg" : "error-msg";
 
   if (movsFiltrados.length === 0) {
@@ -111,7 +110,7 @@ function renderizarDashboard() {
         <td>${m.tipo_movimiento === "ingreso" ? "Ingreso" : "Egreso"}</td>
         <td>${m.categoria}</td>
         <td>${m.descripcion}</td>
-        <td>$${Number(m.monto).toFixed(2)}</td>
+        <td>${formatearMonto(m.monto)}</td>
         <td>${m.url_comprobante ? `<a href="${m.url_comprobante}" target="_blank" rel="noopener">Ver</a>` : "-"}</td>
         <td class="action-cell">
           <button type="button" class="secondary" onclick="prepararEdicion(${m.id_movimiento})">Editar</button>

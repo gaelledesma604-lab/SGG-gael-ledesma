@@ -82,6 +82,17 @@ function actualizarGraficos(username, movimientosFiltrados) {
         borderColor: "#ffffff",
         borderWidth: 2
       }]
+    },
+    options: {
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: context => porCategoria.length
+              ? `${context.label}: ${formatearMonto(context.parsed)}`
+              : context.label
+          }
+        }
+      }
     }
   });
 
@@ -91,10 +102,26 @@ function actualizarGraficos(username, movimientosFiltrados) {
     data: {
       labels: ["Ingresos", "Egresos"],
       datasets: [{
-        label: "Monto ($)",
+        label: "Monto",
         data: [totalIngresos, totalEgresos],
         backgroundColor: ["#15803d", "#ef4444"]
       }]
+    },
+    options: {
+      scales: {
+        y: {
+          ticks: {
+            callback: value => formatearMonto(value)
+          }
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: context => `${context.dataset.label}: ${formatearMonto(context.parsed.y)}`
+          }
+        }
+      }
     }
   });
 }
